@@ -13,6 +13,7 @@ async def create_elders_table(db):
             elder_id TEXT NOT NULL,
             user_id INTEGER NOT NULL,
             name TEXT NOT NULL,
+            nickname TEXT NOT NULL DEFAULT '',
             gender TEXT NOT NULL,
             age INTEGER NOT NULL,
             allergens TEXT DEFAULT '[]',
@@ -31,14 +32,15 @@ async def insert_elder(user_id: int, elder_data: dict[str, any]) -> dict:
         await db.execute(
             """
             INSERT INTO elders
-            (elder_id, user_id, name, gender, age,
+            (elder_id, user_id, name, nickname, gender, age,
             allergens, diseases, dietary_restriction, taste_preferences,
             is_deleted)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
             elder_data['elder_id'],
             user_id,
             elder_data['name'],
+            elder_data['nickname'],
             elder_data['gender'],
             elder_data['age'],
             json.dumps(elder_data['allergens']),
@@ -65,6 +67,7 @@ async def update_elder(server_id: int, elder_data: dict[str, any]) -> dict:
             """
             UPDATE elders
             SET name = ?,
+                nickname = ?,
                 gender = ?,
                 age = ?,
                 allergens = ?,
@@ -76,6 +79,7 @@ async def update_elder(server_id: int, elder_data: dict[str, any]) -> dict:
             WHERE server_id = ?
             """, (
             elder_data['name'],
+            elder_data['nickname'],
             elder_data['gender'],
             elder_data['age'],
             json.dumps(elder_data['allergens']),

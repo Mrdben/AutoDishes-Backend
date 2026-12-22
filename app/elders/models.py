@@ -6,6 +6,7 @@ import json
 class ElderDto(BaseModel):
     elder_id: str
     name: str
+    nickname: str = ""
     gender: str
     age: int
     allergens: List[str] = []
@@ -21,6 +22,7 @@ class ElderDto(BaseModel):
         elder = ElderDto(
             elder_id = model['elder_id'],
             name = model['name'],
+            nickname = model['nickname'],
             gender = model['gender'],
             age = model['age'],
             allergens = json.loads(model['allergens']),
