@@ -7,7 +7,7 @@ from app.db_common import get_user_id_from_token
 router = APIRouter()
 
 @router.post("/push", response_model=UpdateInfoList)
-async def push_dish_to_server(token: str, request: DishListDto):
+async def push_dish_to_server(request: DishListDto, token: str | None = None):
 # 从app更新服务器数据，做加法，看哪些可以更新，加到返回数据
     user_id = await get_user_id_from_token(token)
     update_info_list: list[UpdateInfo] = []
@@ -32,7 +32,7 @@ async def push_dish_to_server(token: str, request: DishListDto):
     return UpdateInfoList(info_list = update_info_list)
 
 @router.post("/pull", response_model=DishListDto)
-async def get_dish_from_server(token: str, request: UpdateInfoList) -> dict :
+async def get_dish_from_server(request: UpdateInfoList, token: str | None = None) -> dict :
 # 从服务器更新app数据，做减法，先获取后端数据库全量数据，再看哪些不用更新
     dish_list_dto: list[DishDto] = []
     info_map = build_info_map(request)

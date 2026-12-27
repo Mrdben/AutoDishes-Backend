@@ -12,7 +12,7 @@ api_required_keys = {'chat_id','model_name','prompt_tokens','completion_tokens',
 dish_required_keys = {"name","taste","dish_type","cuisine","ingredients","recipe","comments"}
 
 @router.post("/chat", response_model=DishListDto)
-async def LLM_ai_chat(token: str, request: AiChefRequest):
+async def LLM_ai_chat(request: AiChefRequest, token: str | None = None):
 # 从app更新服务器数据，做加法，看哪些可以更新，加到返回数据
     user_id = await get_user_id_from_token(token)
     try:

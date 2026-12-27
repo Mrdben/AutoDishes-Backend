@@ -25,7 +25,10 @@ def create_token(username : str, refresh_token: str, expires_delta: timedelta):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
-def get_username_by_access_token(token: str):
+def get_username_by_access_token(token: str | None):
+    if token is None or not token.strip():
+        return None, None, "此接口需要 token"
+
     username = None
     refresh = None
     error_message = ""

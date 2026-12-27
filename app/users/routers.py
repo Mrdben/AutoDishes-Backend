@@ -31,7 +31,7 @@ async def authenticate_user_by_password(username: str, password: str):
         return False
     return user
 
-async def get_user_by_access_token(token: str):
+async def get_user_by_access_token(token: str | None):
     username, refresh, error_message = get_username_by_access_token(token)
     if (not username) or (not refresh):
         raise HTTPException(status_code=401, detail=error_message)
@@ -43,7 +43,7 @@ async def get_user_by_access_token(token: str):
     # 从数据库查用户信息
     return await database.get_user_by_username_or_phone_number(username)
 
-async def authenticate_user_by_password_token_phonenumber(token: str, password: str, phone_number: str):
+async def authenticate_user_by_password_token_phonenumber(token: str | None, password: str, phone_number: str):
     user = await get_user_by_access_token(token)
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在")
@@ -108,9 +108,9 @@ async def login_for_access_token(raw_request: Request, user_login: UserLoginRequ
     }
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
-async def refresh_access_token(raw_request: Request, request: RefreshTokenRequest) -> dict:
+async def refresh_access_token(raw_request: Request, request: RefreshTokenRequest | None = None) -> dict:
     # 1. 验证前端传来的 refresh_token 是否为空
-    if not request.refresh_token:
+    if request is None or not request.refresh_token or not request.refresh_token.strip():
         raise HTTPException(status_code=401, detail="缺少刷新令牌")
 
     username = await database.get_username_by_refresh_token(request.refresh_token)
@@ -129,7 +129,7 @@ async def refresh_access_token(raw_request: Request, request: RefreshTokenReques
     }
 
 @router.get("/me", response_model=GetUserByTokenResponse)
-async def get_current_user(token: str) -> dict:
+async def get_current_user(token: str | None = None) -> dict:
     user = await get_user_by_access_token(token)
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在，或已经登出。")
@@ -142,7 +142,7 @@ async def get_current_user(token: str) -> dict:
 
 # 修改密码接口
 @router.post("/change-password")
-async def change_password(token: str, request: ChangePasswordRequest):
+async def change_password(request: ChangePasswordRequest, token: str | None = None):
     # 1. 验证 Token
     user = await authenticate_user_by_password_token_phonenumber(token, request.old_password, request.phone_number)
     sms_code_verify(request.phone_number, request.validation_code)
@@ -170,7 +170,7 @@ async def reset_password(request: ResetPasswordRequest):
 
 # 更新手机号
 @router.post("/update-phone-number")
-async def update_phone_number(token: str, request: UpdatePhoneNumberRequest):
+async def update_phone_number(request: UpdatePhoneNumberRequest, token: str | None = None):
     # 1. 验证 Token
     user = await authenticate_user_by_password_token_phonenumber(token, request.password, request.old_phone_number)
 
@@ -184,7 +184,7 @@ async def update_phone_number(token: str, request: UpdatePhoneNumberRequest):
     return {"message": "更新手机号成功！"}
 
 @router.post("/update-family-name")
-async def update_family_name(token: str, request: UpdateFamilyNameRequest):
+async def update_family_name(request: UpdateFamilyNameRequest, token: str | None = None):
     user = await get_user_by_access_token(token)
     if not user:
         raise HTTPException(status_code=401, detail="该用户不存在，或已经登出。")
@@ -193,7 +193,7 @@ async def update_family_name(token: str, request: UpdateFamilyNameRequest):
 
 # 注销账号接口
 @router.post("/delete-account")
-async def delete_account(token: str, request: DeleteUserRequest):
+async def delete_account(request: DeleteUserRequest, token: str | None = None):
     # 1. 验证 Token, password, phonenumber
     user = await authenticate_user_by_password_token_phonenumber(token, request.password, request.phone_number)
     sms_code_verify(request.phone_number, request.validation_code)
@@ -221,7 +221,7 @@ async def phone_number_verify(phone_number: str):
         raise HTTPException(status_code=400, detail=f"手机号:{phone_number} 已被注册")
 
 @router.get("/alive")
-async def user_alive(token: str):
+async def user_alive(token: str | None = None):
     user = await get_user_by_access_token(token)
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在，或已经登出。")

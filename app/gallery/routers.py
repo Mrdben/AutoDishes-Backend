@@ -141,7 +141,7 @@ router = APIRouter(
 
 
 @router.get("", response_model=GalleryResponse)
-async def get_gallery(token: str) -> Response:
+async def get_gallery(token: str | None = None) -> Response:
     await get_user_id_from_token(token)
     catalog = _get_catalog()
     return Response(
@@ -164,7 +164,7 @@ def _stream_image(path: Path) -> Iterator[bytes]:
         200: {"content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}}},
     },
 )
-async def get_gallery_image(token: str, filename: str) -> StreamingResponse:
+async def get_gallery_image(filename: str, token: str | None = None) -> StreamingResponse:
     await get_user_id_from_token(token)
     image = _get_catalog().images.get(filename)
     if image is None:
