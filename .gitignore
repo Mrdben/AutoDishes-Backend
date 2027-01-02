@@ -8,3 +8,6 @@ __pycache__/
 .DS_Store
 *.swp
 app/*.db
+
+app/gallery/descriptions/
+app/gallery/pictures/
